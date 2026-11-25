@@ -12,6 +12,9 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 venv\Scripts\Activate.ps1
 python.exe -m pip install --upgrade pip
 pip install Flask
+pip install sounddevice
+pip install scipy
+pip install faster-whisper
 flask --app application init-db
 pip install gunicorn
 ```
@@ -33,7 +36,7 @@ pip install gunicorn
 To deploy the app, use the following command:
 
 ```powershell
-gunicorn myapp:app
+gunicorn 'application:create_app()'
 ```
 
 ## Notes
