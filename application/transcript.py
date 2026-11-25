@@ -2,11 +2,14 @@ import numpy as np
 import sounddevice as sd
 import queue
 import threading
-import transcript_db as t_db
+from . import transcript_db as t_db
 
 from scipy.signal import resample_poly
 from math import gcd
 from faster_whisper import WhisperModel
+
+from flask import current_app
+#import traceback
 
 SAMPLE_RATE = 16000
 MODEL_SIZE = "base" # "base" is the default, "small" and above are better but take longer to transcribe
@@ -68,6 +71,7 @@ def transcribe_audio(audio_bytes, sample_rate=SAMPLE_RATE, language="en", initia
         no_speech_threshold=0.6,
         condition_on_previous_text=False
     )
+    # Get rid of noise and background noises
     audio = np.clip(audio, -1.0, 1.0)
     if np.sqrt(np.mean(audio ** 2)) < 0.005: # If professor speaks quiet, lower 0.005
         return ""
@@ -83,7 +87,7 @@ def transcribe_audio(audio_bytes, sample_rate=SAMPLE_RATE, language="en", initia
     return " ".join(text).strip()
 
 
-def _transcription_worker(audio_queue, sample_rate, on_transcription):
+def _transcription_worker(audio_queue, sample_rate, on_transcription, app):
     buffered_audio = []
     buffered_samples = 0
     chunk_size = int(sample_rate * CHUNK_SECONDS)
@@ -96,20 +100,20 @@ def _transcription_worker(audio_queue, sample_rate, on_transcription):
             # Send transcribed text back to caller
             if result:
                 # Store transcribed text in database
-                db = t_db.get_db()
-                try:
+                with app.app_context():
+                    db = t_db.get_db()
+
                     db.execute(
                         "INSERT INTO transcript (body) VALUES (?)",
-                        (result)
+                        (result,)
                     )
                     db.commit()
-                except db.IntegrityError:
-                    pass
 
                 on_transcription(result)
 
         except Exception as error:
             print(f"Transcription error: {error}")
+            #traceback.print_exc()
 
     while True:
         audio = audio_queue.get()
@@ -172,9 +176,11 @@ def start(on_transcription=None, device=None):
             callback=audio_callback
         )
 
+        app = current_app._get_current_object()
+
         worker_thread = threading.Thread(
             target=_transcription_worker,
-            args=(current_queue, sample_rate, on_transcription),
+            args=(current_queue, sample_rate, on_transcription, app),
             daemon=True
         )
 

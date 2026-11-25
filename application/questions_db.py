@@ -2,7 +2,8 @@ import sqlite3
 from datetime import datetime
 
 import click
-from flask import current_app, g
+from flask import current_app, g    
+from werkzeug.security import generate_password_hash
 
 def get_db():
     if 'questions_db' not in g:
@@ -29,7 +30,23 @@ def init_db():
 def init_db_command():
     """Clear the existing data and create new tables."""
     init_db()
+    create_default_users()
     click.echo('Initialized the database.')
+
+
+def create_default_users():
+    users = [('Instructor', generate_password_hash('Unsecured9')),
+             ('Student', generate_password_hash('password')),
+             ('Dev', generate_password_hash('Shrimp5-Ageless9'))]
+
+    db = get_db()
+
+    for user in users:
+        db.execute(
+            "INSERT INTO user (username, password) VALUES (?, ?)",
+            user
+        )
+        db.commit()
 
 sqlite3.register_converter(
     "timestamp", lambda v: datetime.fromisoformat(v.decode())

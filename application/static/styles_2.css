@@ -47,6 +47,35 @@ body {
  
 /* ---------- Header ---------- */
 /* Same two columns as the layout below, so each title sits over its pane. */
+/* Brand bar: site name on the left, Log In link on the right. */
+.brand-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 16px;
+  background: #d3d3d3;
+}
+
+.brand-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: #3a7ca5;
+}
+
+.login-link {
+  font-size: 16px;
+  color: #3a7ca5;
+  text-decoration: underline;
+}
+
+.login-link:hover,
+.login-link:focus-visible {
+  color: #0097a7;
+}
+
 .top-bar {
   flex: 0 0 var(--header-height);
   display: grid;
@@ -55,7 +84,20 @@ body {
   background: var(--header-bg);
   color: #fff;
 }
- 
+
+.top-cell {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.top-cell + .top-cell {
+  border-left: 2px solid rgba(0, 0, 0, 0.25);
+}
+
 .top-title {
   text-align: center;
   font-size: 28px;
@@ -63,13 +105,38 @@ body {
   line-height: 1;
   white-space: nowrap;
 }
- 
-.top-title + .top-title {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 2px solid rgba(0, 0, 0, 0.25);
+
+/* Start / Stop toggle */
+.toggle-btn {
+  min-width: 96px;
+  padding: 2px 18px;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #fff;
+  background: #00707d;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.toggle-btn:hover,
+.toggle-btn:focus-visible {
+  background: #005a65;
+}
+
+.toggle-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.toggle-btn[aria-pressed="true"] {
+  background: #981d17; /* Stop state */
+}
+
+.toggle-btn[aria-pressed="true"]:hover,
+.toggle-btn[aria-pressed="true"]:focus-visible {
+  background: #7e1813;
 }
  
 /* ---------- Two-pane layout ---------- */
@@ -237,6 +304,10 @@ button.q-icon:focus-visible,
   :root { --sidebar-width: 220px; --icon-size: 48px; }
   body { font-size: 16px; }
   .top-title { font-size: 22px; }
+  .brand-title { font-size: 22px; }
+  .login-link { font-size: 14px; }
+  .top-cell { gap: 12px; }
+  .toggle-btn { font-size: 16px; min-width: 72px; padding: 2px 12px; }
   .transcript { margin: 0 10px 10px 10px; }
 }
  
