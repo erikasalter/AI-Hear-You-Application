@@ -47,6 +47,9 @@ If we had more time, we would add:
 - a summary feature that uses another LLM to summarize the transcript
 - a lecture archive for students and instructors to access
 
+## Demonstration Video
+
+[Click here to watch a demonstration of the system as-is on YouTube](https://www.youtube.com/watch?v=3kBw7Kkp3iA)
 
 
 ## Local Installation Instructions - Windows
